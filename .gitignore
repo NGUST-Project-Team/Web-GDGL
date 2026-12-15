@@ -1,0 +1,100 @@
+# ===== 建置輸出 =====
+# dotnet build / dotnet run 產生的輸出與中間產物
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+build/
+bld/
+publish/
+*.publishsettings
+
+# ===== NuGet =====
+*.nupkg
+*.snupkg
+*.nuspec
+packages/
+*.nuget.props
+*.nuget.targets
+
+# ===== Visual Studio =====
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.rsuser
+*.cache
+*.tlog
+*.binlog
+*.vspscc
+*.vssscc
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+
+# ===== JetBrains Rider / IntelliJ =====
+.idea/
+*.sln.iml
+
+# ===== Visual Studio Code =====
+.vscode/
+
+# ===== 測試與覆蓋率 =====
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.trx
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+coverage*.info
+[Cc]overage/
+*.VisualState.xml
+TestResult.xml
+BenchmarkDotNet.Artifacts/
+
+# ===== 日誌 =====
+*.log
+logs/
+log/
+
+# ===== 本機設定與機密 =====
+# 請用 dotnet user-secrets 或環境變數存放機密，不要提交到版控
+*.local.json
+appsettings.*.local.json
+secrets.json
+*.pfx
+*.p12
+
+# ===== 資料庫檔案（若之後改用 SQLite） =====
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# ===== 作業系統 =====
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ===== 其他 =====
+*.swp
+*~
+*.tmp
+*.bak
+*.orig
+*.rej
+node_modules/
