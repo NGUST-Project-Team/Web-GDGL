@@ -99,3 +99,4 @@ desktop.ini
 *.rej
 node_modules/
 .env
+data/
