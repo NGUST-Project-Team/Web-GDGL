@@ -98,3 +98,4 @@ desktop.ini
 *.orig
 *.rej
 node_modules/
+.env
