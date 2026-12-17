@@ -1,7 +1,12 @@
+using Web_GDGL.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddRazorPages();
+builder.Services.AddScoped<ITaskService, TaskService>();
+builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
@@ -20,9 +25,10 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
+app.MapRazorPages();
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+    pattern: "{controller}/{action}/{id?}")
     .WithStaticAssets();
 
 
