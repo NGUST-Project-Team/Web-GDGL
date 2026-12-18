@@ -100,3 +100,5 @@ desktop.ini
 node_modules/
 .env
 data/
+**/openapi*.json
+**/openapi*.yaml

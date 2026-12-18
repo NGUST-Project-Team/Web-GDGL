@@ -112,7 +112,7 @@ API 之 url 不區分前後臺
 - `/api/v1/login`  
     post 為登入  
     登入成功則跳轉至 `/backend/task_list`  
-    若登入失敗五次則將該帳號改為 deny  
+    若 30 分鐘內登入失敗五次則將該帳號改為 deny  
 - `/api/v1/logout`  
     登入後才可使用  
     deny 使用者可以也僅可以觸發此 API  
