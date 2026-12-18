@@ -31,5 +31,6 @@ app.MapControllerRoute(
     pattern: "{controller}/{action}/{id?}")
     .WithStaticAssets();
 
+app.MapOpenApi("./openapi.json");
 
 app.Run();
