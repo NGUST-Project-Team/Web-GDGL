@@ -20,6 +20,7 @@
 cshtml css js 三者應該分檔案撰寫  
 不可在 cshtml 中寫 css js  
 前台與後台的頁面皆使用 Razor Pages 實做  
+並且 url 路徑直接對應 `src/Web-GDGL/Pages/` 資料夾下的路徑  
 
 ## 網址前後台區分方式
 ### 前台
@@ -37,6 +38,7 @@ cshtml css js 三者應該分檔案撰寫
 並且功能、命名應符合 Restful API  
 API 之 url 不區分前後臺  
 應以 token 確認身份  
+且禁止跨站訪問  
 
 ## 專案需求
 ### 容器化
@@ -111,7 +113,8 @@ API 之 url 不區分前後臺
 目前需要以下 api:
 - `/api/v1/login`  
     post 為登入  
-    登入成功則跳轉至 `/backend/task_list`  
+    登入成功則回傳 200  
+    並由前端 js 跳轉至 `/backend/task_list`  
     若 30 分鐘內登入失敗五次則將該帳號改為 deny  
 - `/api/v1/logout`  
     登入後才可使用  
