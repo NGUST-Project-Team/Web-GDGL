@@ -21,6 +21,11 @@ cshtml css js 三者應該分檔案撰寫
 不可在 cshtml 中寫 css js  
 前台與後台的頁面皆使用 Razor Pages 實做  
 並且 url 路徑直接對應 `src/Web-GDGL/Pages/` 資料夾下的路徑  
+能使用後端動態渲染的部份盡量使用動態方式  
+一些功能性的東西如使用 post 上傳頭像等 才使用 API  
+列如 `/backend/task_list` 需要 tasks 列表  
+但因此處可以透過後端動態渲染  
+所以不該使用 API 取得 tasks 列表  
 
 ## 網址前後台區分方式
 ### 前台
@@ -37,8 +42,6 @@ cshtml css js 三者應該分檔案撰寫
 `v1` 為 API 版本 後續可能更動  
 並且功能、命名應符合 Restful API  
 API 之 url 不區分前後臺  
-應以 token 確認身份  
-且禁止跨站訪問  
 
 ## 專案需求
 ### 容器化
@@ -47,13 +50,40 @@ API 之 url 不區分前後臺
 使用者敏感資料放在 `./data/avatar`  
 並透過 docker compose volumes 掛載在容器內部的 `/data/avatar` 路徑下  
 
+### 登入與身份驗證系統
+透過 ASP.NET Core Identity 與 postgresql 實現記錄與驗證使用者  
+權限則依靠 Identity Role 實現  
+使用客戶端的 HTTP-only Cookie 紀錄 token  
+以下直接稱此 token 為 `身份密鑰`  
+並設置 SameSite=Lax  
+
+### Database
+使用 postgresql  
+透過 EF Core 做 ORM 與 migration  
+身份驗證相關的資料表則透過 ASP.NET Core Identity 自動建立  
+除此之外需要以下資料表:
+- tasks  
+    紀錄所有任務  
+    需要一個 `complete` 欄位用於紀錄是否被關閉  
+- assign  
+    紀錄 tasks 中的任務被指派給誰  
+    一個任務可以被指派給多個使用者  
+- reports  
+    紀錄每個 tasks 的回報內容  
+- avatars  
+    紀錄用戶頭像檔案名稱  
+    只記名稱 不記錄徑  
+
+每個表都應該紀錄資料建立時之 UTC 時間  
+
 ### 前台
 皆為公開靜態內容  
 不呼叫 API  
 但 login 功能為例外 其屬於前台但需要呼叫登入 API  
 需要以下 page:
 - `/index` 預設頁面  
-    僅一個超連結用於前往登入界面
+    僅須一個超連結用於前往登入界面  
+    後續階段再繼續實做產品介紹  
 - `/login` 登入界面  
     需要有 `名稱` `密碼` 兩個輸入框  
     與一個登入按鈕觸發登入 API  
@@ -110,6 +140,8 @@ API 之 url 不區分前後臺
 
 ### API
 透過 API Controller 實做
+以身份密鑰確認身份  
+且禁止跨站訪問  
 目前需要以下 api:
 - `/api/v1/login`  
     post 為登入  
@@ -154,26 +186,3 @@ API 之 url 不區分前後臺
     delete 為刪除自己的 avatar  
     avatar 圖片放在 `/data/avatar/` 中  
     預設頭像圖片為 `default.jpeg`  
-
-### 登入與身份驗證系統
-透過 ASP.NET Core Identity 與 postgresql 實現  
-並設置客戶端的 HTTP-only Cookie 紀錄 token  
-
-### Database
-使用 postgresql  
-透過 EF Core 做 ORM 與 migration  
-身份驗證相關的資料表則透過 ASP.NET Core Identity 自動建立  
-除此之外需要以下資料表:
-- tasks  
-    紀錄所有任務  
-    需要一個 `complete` 欄位用於紀錄是否被關閉  
-- assign  
-    紀錄 tasks 中的任務被指派給誰  
-    一個任務可以被指派給多個使用者  
-- reports  
-    紀錄每個 tasks 的回報內容  
-- avatars  
-    紀錄用戶頭像檔案名稱  
-    只記名稱 不記錄徑  
-
-每個表都應該紀錄資料建立時間  
