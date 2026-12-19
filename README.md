@@ -130,8 +130,9 @@ API 之 url 不區分前後臺
 
 ## 詳細設計
 ### 容器
-使用者敏感資料放在 `./data/`  
+使用者敏感資料放在專案資料夾的 `data/`  
 並透過 docker compose volumes 掛載在容器內部的 `/data/` 路徑下  
+意外停止不自動重啟 只能手動開關 電腦開機不可自行啟動  
 
 ### 資料庫
 除了身份驗證相關的資料表將透過 ASP.NET Core Identity 自動建立  
@@ -237,3 +238,8 @@ API 之 url 不區分前後臺
     delete 為刪除自己的 avatar  
     avatar 圖片放在 `/data/avatar/` 中  
     預設頭像圖片為 `default.jpeg`  
+
+API 透過 API Controller 控制  
+但實際運行應寫在 `src/Web-GDGL/Services` 中  
+以 interface 與對應獨立物件存在  
+以做依賴注入  
