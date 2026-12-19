@@ -20,10 +20,11 @@
 cshtml css js 三者應該分檔案撰寫  
 不可在 cshtml 中寫 css js  
 前台與後台的頁面皆使用 Razor Pages 實做  
+前台
 並且 url 路徑直接對應 `src/Web-GDGL/Pages/` 資料夾下的路徑  
 能使用後端動態渲染的部份盡量使用動態方式  
 一些功能性的東西如使用 post 上傳頭像等 才使用 API  
-列如 `/backend/task_list` 需要 tasks 列表  
+列如 url: `/backend/task_list` 需要 tasks 列表  
 但因此處可以透過後端動態渲染  
 所以不該使用 API 取得 tasks 列表  
 
@@ -45,7 +46,7 @@ API 之 url 不區分前後臺
 ## 專案需求大致描述
 ### 容器化
 使用 docker 開啟 dotnet  
-並使用 docker compose 建構專案容器與 postgresql 系統    
+並使用 docker compose 建構專案容器與 postgresql 系統  
 
 ### 登入與身份驗證系統
 透過 ASP.NET Core Identity 與 postgresql 實現記錄與驗證使用者  
@@ -53,6 +54,7 @@ API 之 url 不區分前後臺
 使用客戶端的 HTTP-only Cookie 紀錄 token  
 以下直接稱此 token 為 `身份密鑰`  
 並設置 SameSite=Lax  
+登出後身份密鑰立刻失效  
 
 ### 資料庫
 使用 postgresql  
@@ -61,11 +63,12 @@ API 之 url 不區分前後臺
 每個表都應該紀錄資料建立時之 UTC 時間  
 
 ### 前台
-皆為公開靜態內容  
+皆為公開內容  
 不呼叫 API  
 但 login 功能為例外 其屬於前台但需要呼叫登入 API  
 需要以下 page:
-- `/index` 預設頁面  
+- `/index`  
+    url: `/` 的預設路由  
     僅須一個超連結用於前往登入界面  
     後續階段再繼續實做產品介紹  
 - `/login` 登入界面  
@@ -94,12 +97,7 @@ API 之 url 不區分前後臺
     並管理帳號權限等級  
 - `/backend/setting`  
     用於更改頭像、使用者名稱  
-- `/backend/deny`  
-    封禁頁面  
-    若成功登入一個被設為 deny 的帳號  
-    則導向此頁面  
 
-除了 `/backend/deny` 以外  
 每個 `/backend/` 的頁面都要有一個左側邊欄  
 使用 _Layout 實現共同渲染  
 該欄由上到下需要有:
@@ -112,8 +110,10 @@ API 之 url 不區分前後臺
 - `/backend/setting` 之連結  
 - 登出按鈕  
 
-### 權限
+### 權限等級
+使用 ASP.NET Core Identity 內建的 Lockout 實現  
 每個使用者只有一個權限等級  
+低權限者之權限 高權限者同樣擁有  
 由高階到低階需要以下權限等級:
 - owner  
     能新建、刪除帳號  
@@ -125,15 +125,22 @@ API 之 url 不區分前後臺
 - user  
     能在被指派的任務中寫回報  
     並管理個人帳號資料  
-- deny  
-    被封禁的帳號  
-    沒有任何權限  
-    也不能訪問除 `/backend/deny` 以外之頁面  
+程式啟動後自動創建一個 owner  
+帳密從環境變數中讀取  
+若累計登入失敗五次則將該帳號無期限封禁  
+只能由 owner 恢復解封  
+owner 同樣可以被封禁  
+若登入成功則將失敗次數重新計數  
+若所有 owner 都被封禁  
+則只能進入 docker 內部手動修改資料庫內容  
+計數與封禁皆透過 ASP.NET Core Identity 實現  
 
 ### API
 透過 API Controller 實做  
 以身份密鑰確認身份  
 且禁止跨站訪問  
+若一個 API 可被低權限者使用  
+則高權限者同樣可用  
 
 ## 詳細設計
 ### 容器
@@ -195,59 +202,48 @@ API 之 url 不區分前後臺
     ```
 
 ### API
-目前需要以下 api:
+目前需要以下 API (`[]` 中指的是使用該 API 所需之最小權限等級):
 - `/api/v1/login`  
     post 為登入  
     登入成功則回傳 200  
     並由前端 js 跳轉至 `/backend/task_list`  
-    若累計登入失敗五次則將該帳號改為 deny  
-    只能由 owner 恢復權限  
-    若登入成功則將失敗次數重新計數  
-    若 owner 因登入失敗被設為 deny  
-    且沒有其他 owner 能將其恢復  
-    則只能進入 docker 內部手動修改資料庫內容  
 - `/api/v1/logout`  
-    登入後才可使用  
-    deny 使用者可以也僅可以觸發此 API  
+    [user] post 為登出  
 - `/api/v1/task`  
-    登入後才可使用  
-    post 為新增 task  
-    put 為修改、關閉、重啟指定的 task
-    delete 為刪除 task  
-    僅 owner admin 可使用 post delete  
+    [admin] post 為新增 task  
+    [admin] put 為關閉、重啟指定的 task  
+    [admin] patch 為修改指定的 task 的內容  
+    [admin] delete 為刪除指定的 task  
 - `/api/v1/assign`  
-    僅 owner admin 可使用  
-    get 為取得指定的 task 被指派到的使用者之列表  
-    post 為指派指定的 task 到指定的使用者  
-    delete 為取消指定 task 於指定使用者的指派  
+    [admin] get 為取得指定的 task 被指派到的使用者之列表  
+    [admin] post 為指派指定的 task 到指定的使用者  
+    [admin] delete 為刪除一個指定的 task 於指定使用者的指派  
     task 可以指派給自己  
-    也可以指派給 owner
+    也可以指派給 owner  
 - `/api/v1/report`  
-    登入後才可使用  
-    get 為取得指定 task 的 reports 列表  
-    post 為新增 report  
+    [user] get 為取得指定 task 的 reports 列表  
+    [user] post 為新增 report  
     只能為被指派到自己的任務寫 reports  
-- `/api/v1/user`  
-    僅 owner 可使用  
-    get 為取得使用者列表  
-    post 為新增使用者  
-    put 為修改使用者權限等級或密碼  
-    delete 為刪除使用者  
 - `/api/v1/user/name`  
-    登入後才可使用  
-    post 為改變自己的使用者名稱  
+    [user] post 為改變自己的使用者名稱  
 - `/api/v1/user/password`  
-    登入後才可使用  
-    post 為改變自己的使用者密碼  
+    [user] post 為改變自己的使用者密碼  
 - `/api/v1/user/avatar`  
-    登入後才可使用  
-    get 為取得指定帳號的 avatar  
-    post 為改變自己的 avatar  
-    delete 為刪除自己的 avatar  
+    [user] get 為取得指定帳號的 avatar  
+    [user] post 為改變自己的 avatar  
+    [user] delete 為刪除自己的 avatar  
     avatar 圖片放在 `/data/avatar/` 中  
     預設頭像圖片為 `default.jpeg`  
+- `/api/v1/manage/user`  
+    [owner] get 為取得使用者列表  
+    [owner] post 為新增使用者  
+    [owner] delete 為刪除使用者
+- `/api/v1/manage/user/password`  
+    [owner] post 為修改使用者密碼  
+- `/api/v1/manage/user/role`  
+    [owner] post 為修改使用者權限等級  
 
 API 透過 API Controller 控制  
-但實際運行應寫在 `src/Web-GDGL/Services` 中  
+但實際運行應寫在 `src/Web-GDGL/Services/` 中  
 以 interface 與對應獨立物件存在  
 以做依賴注入  
