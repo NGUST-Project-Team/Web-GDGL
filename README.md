@@ -38,17 +38,14 @@ cshtml css js 三者應該分檔案撰寫
 需要登入才可訪問  
 
 ### API
+API 之 url 不區分前後臺  
 所有 API 之 url 開頭都應該為 `/api/v1`  
 `v1` 為 API 版本 後續可能更動  
-並且功能、命名應符合 Restful API  
-API 之 url 不區分前後臺  
 
-## 專案需求
+## 專案需求大致描述
 ### 容器化
 使用 docker 開啟 dotnet  
-並使用 docker compose 建構專案容器與 postgresql 系統  
-使用者敏感資料放在 `./data/avatar`  
-並透過 docker compose volumes 掛載在容器內部的 `/data/avatar` 路徑下  
+並使用 docker compose 建構專案容器與 postgresql 系統    
 
 ### 登入與身份驗證系統
 透過 ASP.NET Core Identity 與 postgresql 實現記錄與驗證使用者  
@@ -57,23 +54,10 @@ API 之 url 不區分前後臺
 以下直接稱此 token 為 `身份密鑰`  
 並設置 SameSite=Lax  
 
-### Database
+### 資料庫
 使用 postgresql  
 透過 EF Core 做 ORM 與 migration  
 身份驗證相關的資料表則透過 ASP.NET Core Identity 自動建立  
-除此之外需要以下資料表:
-- tasks  
-    紀錄所有任務  
-    需要一個 `complete` 欄位用於紀錄是否被關閉  
-- assign  
-    紀錄 tasks 中的任務被指派給誰  
-    一個任務可以被指派給多個使用者  
-- reports  
-    紀錄每個 tasks 的回報內容  
-- avatars  
-    紀錄用戶頭像檔案名稱  
-    只記名稱 不記錄徑  
-
 每個表都應該紀錄資料建立時之 UTC 時間  
 
 ### 前台
@@ -109,6 +93,7 @@ API 之 url 不區分前後臺
     若成功登入一個被設為 deny 的帳號  
     則導向此頁面
 
+除了 `/backend/deny` 以外  
 每個 `/backend/` 的頁面都要有一個左側邊欄  
 使用 _Layout 實現共同渲染  
 該欄由上到下需要有:
@@ -139,15 +124,42 @@ API 之 url 不區分前後臺
     也不能訪問除 `/backend/deny` 以外之頁面  
 
 ### API
-透過 API Controller 實做
+透過 API Controller 實做  
 以身份密鑰確認身份  
 且禁止跨站訪問  
+
+## 詳細設計
+### 容器
+使用者敏感資料放在 `./data/`  
+並透過 docker compose volumes 掛載在容器內部的 `/data/` 路徑下  
+
+### 資料庫
+除了身份驗證相關的資料表將透過 ASP.NET Core Identity 自動建立  
+還需要以下資料表:
+- tasks  
+    紀錄所有任務  
+    需要一個 `complete` 欄位用於紀錄是否被關閉  
+- assign  
+    紀錄 tasks 中的任務被指派給誰  
+    一個任務可以被指派給多個使用者  
+- reports  
+    紀錄每個 tasks 的回報內容  
+- avatars  
+    紀錄用戶頭像檔案名稱  
+    只記名稱 不記錄徑  
+
+### API
 目前需要以下 api:
 - `/api/v1/login`  
     post 為登入  
     登入成功則回傳 200  
     並由前端 js 跳轉至 `/backend/task_list`  
-    若 30 分鐘內登入失敗五次則將該帳號改為 deny  
+    若累計登入失敗五次則將該帳號改為 deny  
+    只能由 owner 恢復權限  
+    若登入成功則將失敗次數重新計數  
+    若 owner 因登入失敗被設為 deny  
+    且沒有其他 owner  
+    則只能進入 docker 內部手動修改資料庫內容  
 - `/api/v1/logout`  
     登入後才可使用  
     deny 使用者可以也僅可以觸發此 API  
@@ -162,7 +174,8 @@ API 之 url 不區分前後臺
     get 為取得指定的 task 被指派到的使用者之列表  
     post 為指派指定的 task 到指定的使用者  
     delete 為取消指定 task 於指定使用者的指派  
-    task
+    task 可以指派給自己  
+    也可以指派給 owner
 - `/api/v1/report`  
     登入後才可使用  
     get 為取得指定 task 的 reports 列表  
