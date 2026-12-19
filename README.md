@@ -79,8 +79,14 @@ API 之 url 不區分前後臺
 - `/backend/task_list`  
     成功登入後導向此頁面  
     列出 tasks 列表  
+    user 或以上之階級皆可看到所有 tasks  
+    並且分兩個標籤頁  
+    一個列出進行中的 tasks  
+    一個列出已關閉的 tasks  
 - `/backend/task`  
     指定 task 之詳細內容頁面  
+    顯示 task 標題、內容、reports  
+    同樣 user 或以上之階級都能看到  
 - `/backend/manage`  
     僅 owner 權限可訪問  
     列出成員列表與相應權限等級  
@@ -91,7 +97,7 @@ API 之 url 不區分前後臺
 - `/backend/deny`  
     封禁頁面  
     若成功登入一個被設為 deny 的帳號  
-    則導向此頁面
+    則導向此頁面  
 
 除了 `/backend/deny` 以外  
 每個 `/backend/` 的頁面都要有一個左側邊欄  
@@ -107,6 +113,7 @@ API 之 url 不區分前後臺
 - 登出按鈕  
 
 ### 權限
+每個使用者只有一個權限等級  
 由高階到低階需要以下權限等級:
 - owner  
     能新建、刪除帳號  
@@ -197,7 +204,7 @@ API 之 url 不區分前後臺
     只能由 owner 恢復權限  
     若登入成功則將失敗次數重新計數  
     若 owner 因登入失敗被設為 deny  
-    且沒有其他 owner  
+    且沒有其他 owner 能將其恢復  
     則只能進入 docker 內部手動修改資料庫內容  
 - `/api/v1/logout`  
     登入後才可使用  
@@ -219,6 +226,7 @@ API 之 url 不區分前後臺
     登入後才可使用  
     get 為取得指定 task 的 reports 列表  
     post 為新增 report  
+    只能為被指派到自己的任務寫 reports  
 - `/api/v1/user`  
     僅 owner 可使用  
     get 為取得使用者列表  
