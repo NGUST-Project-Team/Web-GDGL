@@ -10,37 +10,42 @@
 若 js css 程式碼需要給多個檔案引用才可寫在此處  
 
 ### page
-每個網址頁面之 cshtml 若需要用到 css js  
-都應有同檔名的 .js、.cshtml.css 各一個  
+每個網址頁面都對應一個 `src/Web-GDGL/Pages/` 下的 `xxx.cshtml`  
+若需要後端邏輯 則寫在同檔名的 `xxx.cshtml.cs` (PageModel) 中  
+若需要 css 則應有一個同檔名的 `xxx.cshtml.css`  
+若需要 js 則應有一個同檔名的 `xxx.js`  
+js 放在 `wwwroot/js/` 下 並與 `Pages/` 下的相對路徑相同 且資料夾名稱一律小寫  
+如 `Pages/Backend/task_list.cshtml` 對應 `wwwroot/js/backend/task_list.js`  
 若資料、指令中寫到 `xxx page` 一詞  
-則代表且僅代表 `xxx.cshtml` `xxx.cshtml.css` `wwwroot/js/xxx.js`  
+則代表且僅代表 `xxx.cshtml` `xxx.cshtml.cs` `xxx.cshtml.css` `wwwroot/js/.../xxx.js`  
 是否包含 `site.js` `site.css` 則自行判斷  
 
 ### page 撰寫
 cshtml css js 三者應該分檔案撰寫  
 不可在 .cshtml 檔案中寫 css js  
 css 應該寫在對應的 `xxx.cshtml.css` 中 且僅供對應 page 使用  
-js 應該寫在對應的 `wwwroot/js/xxx.js` 中 且僅供對應 page 使用  
+js 應該寫在對應的 `wwwroot/js/.../xxx.js` 中 且僅供對應 page 使用  
 前台與後台的頁面皆使用 Razor Pages 實做  
 並且 url 路徑直接對應 `src/Web-GDGL/Pages/` 資料夾下的路徑  
+如 url: `/backend/task_list` 對應 `Pages/Backend/task_list.cshtml`  
 能使用後端動態渲染的部份盡量使用動態方式  
 一些功能性的東西如使用 post 上傳頭像等 才使用 API  
-列如 url: `/backend/task_list` 需要 tasks 列表  
+例如 url: `/backend/task_list` 需要 tasks 列表  
 但因此處可以透過後端動態渲染  
 所以不該使用 API 取得 tasks 列表  
 
 ## 網址前後台區分方式
 ### 前台
-網址 url 中 `/` 路徑下的檔案皆為前台公開資源  
-如 `https://example.com/*.html` `https://example.com/*.css` 等等  
+網址 url 中除了 `/backend/` 與 `/api/` 以外的路徑皆為前台公開資源  
+如 `https://example.com/login` `https://example.com/css/site.css` 等等  
 
 ### 後台
-若為 `/backend/` 路徑之檔案與資料夾 則皆為後台隱密資源  
-如 `https://example.com/backend/*.html` 等等  
+若為 `/backend/` 路徑之頁面與資料夾 則皆為後台隱密資源  
+如 `https://example.com/backend/task_list` 等等  
 需要登入才可訪問  
 
 ### API
-API 之 url 不區分前後臺  
+API 之 url 不區分前後台  
 所有 API 之 url 開頭都應該為 `/api/v1`  
 `v1` 為 API 版本 後續可能更動  
 
@@ -57,6 +62,10 @@ API 之 url 不區分前後臺
 以下直接稱此 token 為 `身份密鑰`  
 並設置 SameSite=Lax  
 登出後身份密鑰立刻失效  
+使用者被封禁、刪除、修改密碼或修改權限等級後  
+該使用者已發出的身份密鑰同樣立刻失效  
+使用者名稱即為登入用的 `名稱` 不可與其他使用者重複  
+密碼規則沿用 ASP.NET Core Identity 之預設規則  
 
 ### 權限等級
 每個使用者只有一個權限等級  
@@ -65,27 +74,37 @@ API 之 url 不區分前後臺
 - owner  
     能新建、刪除帳號  
     可以管理帳號權限等級  
+    可以封禁或解封帳號  
+    可以修改任何使用者的密碼  
     並且擁有 admin 之權限  
 - admin  
     能新增、修改、指派或取消指派、關閉或重啟、刪除任務  
     並且擁有 user 之權限  
 - user  
+    能查看所有任務與其 reports  
     能在被指派的任務中寫回報  
     並管理個人帳號資料  
+
 程式啟動後自動創建一個 owner  
 帳密從環境變數中讀取  
+若該名稱之帳號已存在則不重複建立  
+也不覆寫其密碼、權限等級與封禁狀態  
 若累計登入失敗五次則將該帳號無期限封禁  
 只能由 owner 恢復解封  
 owner 同樣可以被封禁  
 若登入成功則將失敗次數重新計數  
+解封時同樣將失敗次數重新計數  
+不可刪除最後一個 owner 也不可將其降級  
 若所有 owner 都被封禁  
-則只能進入 docker 內部手動修改資料庫內容  
+則只能進入 docker 的資料庫容器內部手動修改資料庫內容  
 
 ### 資料庫
 使用 postgresql  
 透過 EF Core 做 ORM 與 migration  
 身份驗證相關的資料表則透過 ASP.NET Core Identity 自動建立  
-每個表都應該紀錄資料建立時之 UTC 時間  
+每個透過 ORM 建立的表都應該紀錄資料建立時之 UTC 時間  
+使用者資料表 `AspNetUsers` 則透過繼承 `IdentityUser` 加上 `created_at` 欄位  
+其餘 Identity 自動建立之資料表不在此限  
 
 ### 前台
 皆為公開內容  
@@ -99,22 +118,30 @@ owner 同樣可以被封禁
 - `/login` 登入界面  
     需要有 `名稱` `密碼` 兩個輸入框  
     與一個登入按鈕觸發登入 API  
+    登入失敗時於頁面上顯示錯誤訊息  
+    若已登入則直接導向 `/backend/task_list`  
 
 ### 後台
 其 url 都以 `/backend/` 開頭  
 並且需要登入才可訪問  
+未登入者訪問時導向 `/login`  
+已登入但權限不足者訪問時回傳 403  
 需要以下 page:
 - `/backend/task_list`  
     成功登入後導向此頁面  
-    列出 tasks 列表  
+    列出 tasks 列表 並依建立時間由新到舊排序  
     user 或以上之階級皆可看到所有 tasks  
     並且分兩個標籤頁  
     一個列出進行中的 tasks  
     一個列出已關閉的 tasks  
+    admin 或以上之階級額外顯示新增 task 的功能  
 - `/backend/task`  
     指定 task 之詳細內容頁面  
-    顯示 task 標題、內容、reports  
+    透過 query string 指定 task 如 `/backend/task?id=1`  
+    顯示 task 標題、內容、被指派的使用者、reports  
     同樣 user 或以上之階級都能看到  
+    被指派到此 task 的使用者額外顯示新增 report 的功能  
+    admin 或以上之階級額外顯示修改、指派或取消指派、關閉或重啟、刪除此 task 的功能  
 - `/backend/manage`  
     僅 owner 權限可訪問  
     列出成員列表與相應權限等級  
@@ -126,7 +153,7 @@ owner 同樣可以被封禁
     用於更改自己的頭像、使用者名稱、密碼  
 
 每個 `/backend/` 的頁面都要有一個左側邊欄  
-使用 _Layout 實現共同渲染  
+使用後台專用的 Layout 實現共同渲染 與前台的 `_Layout` 區分  
 該欄由上到下需要有:
 - 用戶頭像與名稱  
     頭像放左邊  
@@ -136,19 +163,32 @@ owner 同樣可以被封禁
     此連結僅 owner 可見  
 - `/backend/setting` 之連結  
 - 登出按鈕  
+    登出成功後導向 `/login`  
 
 ### API
 透過 API Controller 實做  
 以身份密鑰確認身份  
 且禁止跨站訪問  
+即不開放 CORS 並且所有非 get 之請求都需驗證 Antiforgery token  
 若一個 API 可被低權限者使用  
 則高權限者同樣可用  
+未登入者呼叫需要登入之 API 時回傳 401 而非導向登入頁面  
+權限不足時回傳 403  
 
 ## 詳細設計
 ### 容器
 使用者敏感資料放在專案資料夾的 `data/`  
 並透過 docker compose volumes 掛載在容器內部的 `/data/` 路徑下  
+`data/` 不可提交至版控  
 意外停止不自動重啟 只能手動開關 電腦開機不可自行啟動  
+docker compose 中有以下服務:
+- web  
+    執行 dotnet 網站  
+    對外開放 8080 port  
+- db  
+    執行 postgresql  
+    資料存放在專案資料夾的 `data/postgres/`  
+    web 需等待 db 可連線後才啟動  
 
 ### 資料庫
 除了身份驗證相關的資料表將透過 ASP.NET Core Identity 自動建立  
@@ -169,7 +209,7 @@ owner 同樣可以被封禁
     ```
 - assign  
     紀錄 tasks 中的任務被指派給誰  
-    一個任務可以被指派給多個使用者 
+    一個任務可以被指派給多個使用者  
     ```SQL
     CREATE TABLE assign (
     task_id    BIGINT NOT NULL REFERENCES tasks (id) ON DELETE CASCADE,
@@ -177,7 +217,7 @@ owner 同樣可以被封禁
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (task_id, user_id)
     );
-    ``` 
+    ```
 - reports  
     紀錄每個 tasks 的回報內容  
     ```SQL
@@ -193,7 +233,8 @@ owner 同樣可以被封禁
     ```
 - avatars  
     紀錄用戶頭像檔案名稱  
-    只記名稱 不記錄徑  
+    只記名稱 不記錄路徑  
+    建立使用者時同時建立一筆使用預設頭像的資料  
     ```SQL
     CREATE TABLE avatars (
     user_id    TEXT PRIMARY KEY REFERENCES "AspNetUsers" ("Id") ON DELETE CASCADE,
@@ -204,11 +245,15 @@ owner 同樣可以被封禁
     ```
 
 ### API
-目前需要以下 API (`[]` 中指的是使用該 API 所需之最小權限等級):
+目前需要以下 API (`[]` 中指的是使用該 API 所需之最小權限等級):  
+get 與 delete 之參數透過 query string 傳遞  
+post put patch 之參數透過 JSON body 傳遞  
+上傳檔案則使用 multipart/form-data  
 - `/api/v1/login`  
     post 為登入  
     登入成功則回傳 200  
     並由前端 js 跳轉至 `/backend/task_list`  
+    登入失敗則回傳 401  
 - `/api/v1/logout`  
     [user] post 為登出  
 - `/api/v1/task`  
@@ -227,28 +272,41 @@ owner 同樣可以被封禁
     [user] get 為取得指定 task 的 reports 列表  
     [user] post 為新增 report  
     只能為被指派到自己的任務寫 reports  
-    使用者不可編輯或刪除已有的 reports
+    admin 與 owner 同樣需要被指派才可寫 reports  
+    已關閉的任務不可新增 reports  
+    使用者不可編輯或刪除已有的 reports  
 - `/api/v1/user`  
     [user] get 為取得使用者列表  
+    不可包含密碼雜湊等敏感資料  
 - `/api/v1/user/name`  
     [user] post 為改變自己的使用者名稱  
+    名稱不可與其他使用者重複  
 - `/api/v1/user/password`  
     [user] post 為改變自己的使用者密碼  
+    需要驗證舊密碼  
 - `/api/v1/user/avatar`  
     [user] get 為取得指定帳號的 avatar  
     [user] post 為改變自己的 avatar  
-    [user] delete 為刪除自己的 avatar  
+    [user] delete 為刪除自己的 avatar 並恢復為預設頭像  
     avatar 圖片放在 `/data/avatar/` 中  
+    因不在 `wwwroot/` 中 所以頁面上的頭像皆透過此 API 取得  
     預設頭像圖片為 `default.jpeg`  
+    上傳的圖片檔名由伺服器端產生 不使用使用者上傳之檔名  
+    更換或刪除 avatar 時一併刪除舊的圖片檔案  
+    `default.jpeg` 不可被刪除或覆寫  
 - `/api/v1/manage/user`  
     [owner] post 為新增使用者  
+    新增時需指定名稱、密碼與權限等級  
     [owner] delete 為刪除使用者  
+    同時刪除該使用者的 avatar 圖片檔案  
 - `/api/v1/manage/user/password`  
     [owner] post 為修改使用者密碼  
+    不需要驗證舊密碼  
 - `/api/v1/manage/user/role`  
     [owner] post 為修改使用者權限等級  
 - `/api/v1/manage/user/lock`  
     [owner] post 為封禁或解封使用者  
+    封禁同樣為無期限封禁  
 
 API 透過 API Controller 控制  
 但實際運行應寫在 `src/Web-GDGL/Services/` 中  
@@ -256,11 +314,28 @@ API 透過 API Controller 控制
 以做依賴注入  
 
 ## 環境變數
+環境變數寫在專案資料夾的 `.env` 中  
+由 docker compose 讀取並傳入容器  
+`.env` 不可提交至版控  
+
 ### owner
-- OWNER_USERNAME
-- OWNER_PASSWORD
+- OWNER_USERNAME  
+    程式啟動時自動建立之 owner 的名稱  
+- OWNER_PASSWORD  
+    程式啟動時自動建立之 owner 的密碼  
+    需符合密碼規則  
 
 ### Database
-- DB_USERNAME
-- DB_PASSWORD
-- DB_NAME
+- DB_USERNAME  
+    postgresql 使用者名稱  
+- DB_PASSWORD  
+    postgresql 使用者密碼  
+- DB_NAME  
+    postgresql 資料庫名稱  
+
+### Container
+- UID  
+    web 容器執行時使用的 user id 預設為 1000  
+    需有 `data/` 的寫入權限  
+- GID  
+    web 容器執行時使用的 group id 預設為 1000  
