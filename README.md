@@ -1,5 +1,5 @@
 # Web GDGL
-這是基於 ASP.NET Core MVC 所建立之網站  
+這是基於 ASP.NET Core 所建立之網站  
 有前後台之分  
 前台為 [GDGL](https://github.com/NGUST-Project-Team/GDGL) 之產品介紹  
 後台為其開發工作分派與追蹤系統  
@@ -18,9 +18,10 @@
 
 ### page 撰寫
 cshtml css js 三者應該分檔案撰寫  
-不可在 cshtml 中寫 css js  
+不可在 .cshtml 檔案中寫 css js  
+css 應該寫在對應的 `xxx.cshtml.css` 中 且僅供對應 page 使用  
+js 應該寫在對應的 `wwwroot/js/xxx.js` 中 且僅供對應 page 使用  
 前台與後台的頁面皆使用 Razor Pages 實做  
-前台
 並且 url 路徑直接對應 `src/Web-GDGL/Pages/` 資料夾下的路徑  
 能使用後端動態渲染的部份盡量使用動態方式  
 一些功能性的東西如使用 post 上傳頭像等 才使用 API  
@@ -51,10 +52,34 @@ API 之 url 不區分前後臺
 ### 登入與身份驗證系統
 透過 ASP.NET Core Identity 與 postgresql 實現記錄與驗證使用者  
 權限則依靠 Identity Role 實現  
-使用客戶端的 HTTP-only Cookie 紀錄 token  
+登入失敗計數與封禁透過 ASP.NET Core Identity 與 Lockout 實現  
+身份驗證的部份使用客戶端的 HTTP-only Cookie 紀錄 token  
 以下直接稱此 token 為 `身份密鑰`  
 並設置 SameSite=Lax  
 登出後身份密鑰立刻失效  
+
+### 權限等級
+每個使用者只有一個權限等級  
+低權限者之權限 高權限者同樣擁有  
+由高階到低階需要以下權限等級:
+- owner  
+    能新建、刪除帳號  
+    可以管理帳號權限等級  
+    並且擁有 admin 之權限  
+- admin  
+    能新增、修改、指派或取消指派、關閉或重啟、刪除任務  
+    並且擁有 user 之權限  
+- user  
+    能在被指派的任務中寫回報  
+    並管理個人帳號資料  
+程式啟動後自動創建一個 owner  
+帳密從環境變數中讀取  
+若累計登入失敗五次則將該帳號無期限封禁  
+只能由 owner 恢復解封  
+owner 同樣可以被封禁  
+若登入成功則將失敗次數重新計數  
+若所有 owner 都被封禁  
+則只能進入 docker 內部手動修改資料庫內容  
 
 ### 資料庫
 使用 postgresql  
@@ -94,9 +119,11 @@ API 之 url 不區分前後臺
     僅 owner 權限可訪問  
     列出成員列表與相應權限等級  
     用於新建、刪除帳號  
-    並管理帳號權限等級  
+    管理帳號權限等級  
+    封禁或解封帳號  
+    修改指定使用者密碼  
 - `/backend/setting`  
-    用於更改頭像、使用者名稱  
+    用於更改自己的頭像、使用者名稱、密碼  
 
 每個 `/backend/` 的頁面都要有一個左側邊欄  
 使用 _Layout 實現共同渲染  
@@ -109,31 +136,6 @@ API 之 url 不區分前後臺
     此連結僅 owner 可見  
 - `/backend/setting` 之連結  
 - 登出按鈕  
-
-### 權限等級
-使用 ASP.NET Core Identity 內建的 Lockout 實現  
-每個使用者只有一個權限等級  
-低權限者之權限 高權限者同樣擁有  
-由高階到低階需要以下權限等級:
-- owner  
-    能新建、刪除帳號  
-    可以管理帳號權限等級  
-    並且擁有 admin 之權限  
-- admin  
-    能新增、修改、指派或取消指派、關閉或重啟、刪除任務  
-    並且擁有 user 之權限  
-- user  
-    能在被指派的任務中寫回報  
-    並管理個人帳號資料  
-程式啟動後自動創建一個 owner  
-帳密從環境變數中讀取  
-若累計登入失敗五次則將該帳號無期限封禁  
-只能由 owner 恢復解封  
-owner 同樣可以被封禁  
-若登入成功則將失敗次數重新計數  
-若所有 owner 都被封禁  
-則只能進入 docker 內部手動修改資料庫內容  
-計數與封禁皆透過 ASP.NET Core Identity 實現  
 
 ### API
 透過 API Controller 實做  
@@ -150,7 +152,7 @@ owner 同樣可以被封禁
 
 ### 資料庫
 除了身份驗證相關的資料表將透過 ASP.NET Core Identity 自動建立  
-還需要以下資料表:
+還需要透過 ORM 建立以下資料表:
 - tasks  
     紀錄所有任務  
     需要一個 `complete` 欄位用於紀錄是否被關閉  
@@ -210,6 +212,7 @@ owner 同樣可以被封禁
 - `/api/v1/logout`  
     [user] post 為登出  
 - `/api/v1/task`  
+    [admin] get 為取得指定的 task 的資料  
     [admin] post 為新增 task  
     [admin] put 為關閉、重啟指定的 task  
     [admin] patch 為修改指定的 task 的內容  
@@ -220,10 +223,13 @@ owner 同樣可以被封禁
     [admin] delete 為刪除一個指定的 task 於指定使用者的指派  
     task 可以指派給自己  
     也可以指派給 owner  
-- `/api/v1/report`  
+- `/api/v1/reports`  
     [user] get 為取得指定 task 的 reports 列表  
     [user] post 為新增 report  
     只能為被指派到自己的任務寫 reports  
+    使用者不可編輯或刪除已有的 reports
+- `/api/v1/user`  
+    [user] get 為取得使用者列表  
 - `/api/v1/user/name`  
     [user] post 為改變自己的使用者名稱  
 - `/api/v1/user/password`  
@@ -235,15 +241,26 @@ owner 同樣可以被封禁
     avatar 圖片放在 `/data/avatar/` 中  
     預設頭像圖片為 `default.jpeg`  
 - `/api/v1/manage/user`  
-    [owner] get 為取得使用者列表  
     [owner] post 為新增使用者  
-    [owner] delete 為刪除使用者
+    [owner] delete 為刪除使用者  
 - `/api/v1/manage/user/password`  
     [owner] post 為修改使用者密碼  
 - `/api/v1/manage/user/role`  
     [owner] post 為修改使用者權限等級  
+- `/api/v1/manage/user/lock`  
+    [owner] post 為封禁或解封使用者  
 
 API 透過 API Controller 控制  
 但實際運行應寫在 `src/Web-GDGL/Services/` 中  
 以 interface 與對應獨立物件存在  
 以做依賴注入  
+
+## 環境變數
+### owner
+- OWNER_USERNAME
+- OWNER_PASSWORD
+
+### Database
+- DB_USERNAME
+- DB_PASSWORD
+- DB_NAME
