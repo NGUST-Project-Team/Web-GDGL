@@ -1,0 +1,43 @@
+name: web-gdgl
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: web-gdgl:latest
+    container_name: web-gdgl
+    restart: "no"
+    user: "${UID:-1000}:${GID:-1000}"
+    ports:
+      - "8444:8080"
+    environment:
+      OWNER_USERNAME: ${OWNER_USERNAME:?OWNER_USERNAME is required}
+      OWNER_PASSWORD: ${OWNER_PASSWORD:?OWNER_PASSWORD is required}
+      DB_USERNAME: ${DB_USERNAME:?DB_USERNAME is required}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      DB_NAME: ${DB_NAME:?DB_NAME is required}
+      DB_HOST: db
+      DB_PORT: "5432"
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=${DB_NAME};Username=${DB_USERNAME};Password=${DB_PASSWORD}"
+    volumes:
+      - ./data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:18
+    container_name: web-gdgl-db
+    restart: "no"
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:?DB_USERNAME is required}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      POSTGRES_DB: ${DB_NAME:?DB_NAME is required}
+    volumes:
+      - ./data/postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
