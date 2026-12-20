@@ -1,0 +1,70 @@
+@page
+@model Web_GDGL.Pages.Backend.SettingModel
+@{
+    ViewData["Title"] = "個人設定";
+}
+
+<header class="page-header">
+    <h1>個人設定</h1>
+</header>
+
+<section class="card setting-card">
+    <h2 class="section-title">頭像設定</h2>
+    <div id="avatar-alert" class="alert" role="alert"></div>
+
+    <div class="avatar-row">
+        <img id="avatar-preview"
+             src="/api/v1/user/avatar?userId=@Uri.EscapeDataString(Model.CurrentUser.Id)"
+             alt="目前頭像"
+             class="avatar preview-avatar" />
+
+        <div class="avatar-actions">
+            <form id="avatar-form" class="avatar-form">
+                <input id="avatar-file" type="file" accept="image/jpeg,image/png,image/gif,image/webp" class="input" required />
+                <div class="avatar-buttons">
+                    <button type="submit" id="avatar-upload-btn" class="btn btn-primary">上傳新頭像</button>
+                    <button type="button" id="avatar-delete-btn" class="btn btn-secondary">恢復預設頭像</button>
+                </div>
+            </form>
+            <p class="muted">支援 JPEG、PNG、GIF、WebP，檔案大小上限 5 MB</p>
+        </div>
+    </div>
+</section>
+
+<section class="card setting-card">
+    <h2 class="section-title">更改使用者名稱</h2>
+    <div id="name-alert" class="alert" role="alert"></div>
+
+    <form id="name-form" class="narrow-form">
+        <div class="form-group">
+            <label for="setting-username">使用者名稱</label>
+            <input id="setting-username" type="text" maxlength="64" class="input" value="@Model.CurrentUser.UserName" required />
+        </div>
+        <button type="submit" id="name-submit-btn" class="btn btn-primary">儲存名稱</button>
+    </form>
+</section>
+
+<section class="card setting-card">
+    <h2 class="section-title">更改密碼</h2>
+    <div id="password-alert" class="alert" role="alert"></div>
+
+    <form id="password-form" class="narrow-form">
+        <div class="form-group">
+            <label for="current-password">目前密碼</label>
+            <input id="current-password" type="password" class="input" autocomplete="current-password" required />
+        </div>
+        <div class="form-group">
+            <label for="new-password">新密碼</label>
+            <input id="new-password" type="password" class="input" autocomplete="new-password" required />
+        </div>
+        <div class="form-group">
+            <label for="confirm-password">確認新密碼</label>
+            <input id="confirm-password" type="password" class="input" autocomplete="new-password" required />
+        </div>
+        <button type="submit" id="password-submit-btn" class="btn btn-primary">更新密碼</button>
+    </form>
+</section>
+
+@section Scripts {
+    <script src="~/js/backend/setting.js" asp-append-version="true"></script>
+}

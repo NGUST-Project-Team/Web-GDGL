@@ -1,0 +1,33 @@
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+.site-nav a {
+  font-weight: 600;
+}
+
+.site-main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 36px 20px;
+}

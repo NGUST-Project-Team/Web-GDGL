@@ -1,7 +1,27 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 <!DOCTYPE html>
 <html lang="zh-TW">
-<head></head>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+    <title>@ViewData["Title"] - Web GDGL</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Web-GDGL.styles.css" asp-append-version="true" />
+</head>
 <body>
-    <h1>layout</h1>
-    @RenderBody()
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a href="/" class="brand">Web GDGL</a>
+            <nav class="site-nav">
+                <a href="/login">登入</a>
+            </nav>
+        </div>
+    </header>
+    <main class="site-main">
+        @RenderBody()
+    </main>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
+</html>

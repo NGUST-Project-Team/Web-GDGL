@@ -1,0 +1,113 @@
+.page-header {
+  margin-bottom: 20px;
+}
+
+.create-task-panel {
+  margin-bottom: 22px;
+}
+
+.create-task-summary {
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  color: var(--primary);
+}
+
+.create-task-summary::-webkit-details-marker {
+  display: none;
+}
+
+.create-task-form {
+  margin-top: 16px;
+}
+
+/* 純 CSS 標籤頁 */
+.task-tabs {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tab-radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tab-label {
+  padding: 10px 20px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  margin-bottom: -1px;
+  position: relative;
+  z-index: 1;
+}
+
+.tab-label:hover {
+  color: var(--text);
+}
+
+.tab-panel {
+  order: 10;
+  width: 100%;
+  display: none;
+  border-top-left-radius: 0;
+}
+
+#tab-open:checked + .tab-label,
+#tab-closed:checked + .tab-label {
+  background: var(--surface);
+  color: var(--primary);
+  border-color: var(--border);
+}
+
+#tab-open:checked ~ .panel-open {
+  display: block;
+}
+
+#tab-closed:checked ~ .panel-closed {
+  display: block;
+}
+
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.task-item + .task-item {
+  border-top: 1px solid var(--border);
+}
+
+.task-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 8px;
+  color: var(--text);
+  border-radius: 6px;
+}
+
+.task-link:hover {
+  background: var(--surface-muted);
+  text-decoration: none;
+}
+
+.task-item-title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}

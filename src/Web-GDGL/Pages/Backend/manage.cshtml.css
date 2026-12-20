@@ -1,0 +1,102 @@
+.page-header {
+  margin-bottom: 20px;
+}
+
+.section-title {
+  font-size: 1.15rem;
+  margin-bottom: 16px;
+}
+
+.create-user-card {
+  margin-bottom: 22px;
+}
+
+.create-user-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.create-user-form .form-group {
+  margin-bottom: 0;
+}
+
+.form-submit-cell {
+  display: flex;
+}
+
+.member-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.member-row {
+  padding: 16px 0;
+}
+
+.member-row + .member-row {
+  border-top: 1px solid var(--border);
+}
+
+.member-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.member-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.member-avatar {
+  width: 40px;
+  height: 40px;
+}
+
+.member-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.member-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.role-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.role-select {
+  width: auto;
+  padding: 5px 10px;
+}
+
+.reset-password-panel {
+  margin-top: 10px;
+  padding-left: 52px;
+}
+
+.reset-password-summary {
+  font-size: 0.88rem;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.reset-password-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  max-width: 380px;
+}

@@ -1,0 +1,94 @@
+@page
+@model Web_GDGL.Pages.Backend.ManageModel
+@{
+    ViewData["Title"] = "成員管理";
+}
+
+<header class="page-header">
+    <h1>成員管理</h1>
+</header>
+
+<div id="manage-alert" class="alert" role="alert"></div>
+
+<section class="card create-user-card">
+    <h2 class="section-title">新增帳號</h2>
+    <form id="create-user-form" class="create-user-form">
+        <div class="form-group">
+            <label for="new-username">名稱</label>
+            <input id="new-username" type="text" maxlength="64" class="input" required />
+        </div>
+        <div class="form-group">
+            <label for="new-password">密碼</label>
+            <input id="new-password" type="password" class="input" required />
+        </div>
+        <div class="form-group">
+            <label for="new-role">權限等級</label>
+            <select id="new-role" class="select">
+                <option value="user">user</option>
+                <option value="admin">admin</option>
+                <option value="owner">owner</option>
+            </select>
+        </div>
+        <div class="form-submit-cell">
+            <button type="submit" id="create-user-submit" class="btn btn-primary">建立帳號</button>
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    <h2 class="section-title">成員列表 (@Model.Users.Count)</h2>
+
+    <div class="member-list">
+        @foreach (var member in Model.Users)
+        {
+            <article class="member-row" data-user-id="@member.Id" data-username="@member.UserName">
+                <div class="member-main">
+                    <div class="member-identity">
+                        <img src="/api/v1/user/avatar?userId=@Uri.EscapeDataString(member.Id)" alt="頭像" class="avatar member-avatar" />
+                        <div>
+                            <div class="member-name">
+                                <strong>@member.UserName</strong>
+                                <span class="badge badge-@member.Role">@member.Role</span>
+                                <span class="badge @(member.Locked ? "badge-locked" : "badge-active")">
+                                    @(member.Locked ? "已封禁" : "正常")
+                                </span>
+                            </div>
+                            <div class="muted">建立於 @TimeFormat.Format(member.CreatedAt)</div>
+                        </div>
+                    </div>
+
+                    <div class="member-controls">
+                        <div class="role-control">
+                            <select class="select role-select" aria-label="權限等級">
+                                <option value="user" selected="@(member.Role == Roles.User)">user</option>
+                                <option value="admin" selected="@(member.Role == Roles.Admin)">admin</option>
+                                <option value="owner" selected="@(member.Role == Roles.Owner)">owner</option>
+                            </select>
+                            <button type="button" class="btn btn-secondary btn-sm role-save-btn">變更權限</button>
+                        </div>
+
+                        <button type="button"
+                                class="btn btn-secondary btn-sm lock-toggle-btn"
+                                data-locked="@(member.Locked ? "true" : "false")">
+                            @(member.Locked ? "解封" : "封禁")
+                        </button>
+
+                        <button type="button" class="btn btn-danger btn-sm delete-user-btn">刪除</button>
+                    </div>
+                </div>
+
+                <details class="reset-password-panel">
+                    <summary class="reset-password-summary">修改密碼</summary>
+                    <form class="reset-password-form">
+                        <input type="password" class="input reset-password-input" placeholder="輸入新密碼..." required />
+                        <button type="submit" class="btn btn-primary btn-sm reset-password-submit">更新密碼</button>
+                    </form>
+                </details>
+            </article>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/backend/manage.js" asp-append-version="true"></script>
+}

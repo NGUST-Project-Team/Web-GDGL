@@ -1,0 +1,91 @@
+@page
+@model Web_GDGL.Pages.Backend.TaskListModel
+@{
+    ViewData["Title"] = "任務列表";
+}
+
+<header class="page-header">
+    <h1>任務列表</h1>
+</header>
+
+@if (Model.CanManageTasks)
+{
+    <details class="card create-task-panel">
+        <summary class="create-task-summary">＋ 新增任務</summary>
+        <div id="create-task-alert" class="alert" role="alert"></div>
+        <form id="create-task-form" class="create-task-form">
+            <div class="form-group">
+                <label for="task-title">任務標題</label>
+                <input id="task-title" name="title" type="text" maxlength="200" class="input" required />
+            </div>
+            <div class="form-group">
+                <label for="task-description">任務內容</label>
+                <textarea id="task-description" name="description" class="textarea"></textarea>
+            </div>
+            <button type="submit" id="create-task-submit" class="btn btn-primary">建立任務</button>
+        </form>
+    </details>
+}
+
+<section class="task-tabs">
+    <input type="radio" id="tab-open" name="task-tab" class="tab-radio" checked />
+    <label for="tab-open" class="tab-label">進行中 (@Model.OpenTasks.Count)</label>
+
+    <input type="radio" id="tab-closed" name="task-tab" class="tab-radio" />
+    <label for="tab-closed" class="tab-label">已關閉 (@Model.ClosedTasks.Count)</label>
+
+    <div class="tab-panel panel-open card">
+        @if (Model.OpenTasks.Count == 0)
+        {
+            <p class="empty-state">目前沒有進行中的任務</p>
+        }
+        else
+        {
+            <ul class="task-list">
+                @foreach (var task in Model.OpenTasks)
+                {
+                    <li class="task-item">
+                        <a href="/backend/task?id=@task.Id" class="task-link">
+                            <span class="task-item-title">@task.Title</span>
+                            <span class="task-item-meta">
+                                <span class="badge badge-open">進行中</span>
+                                <span class="muted">@TimeFormat.Format(task.CreatedAt)</span>
+                            </span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+    <div class="tab-panel panel-closed card">
+        @if (Model.ClosedTasks.Count == 0)
+        {
+            <p class="empty-state">目前沒有已關閉的任務</p>
+        }
+        else
+        {
+            <ul class="task-list">
+                @foreach (var task in Model.ClosedTasks)
+                {
+                    <li class="task-item">
+                        <a href="/backend/task?id=@task.Id" class="task-link">
+                            <span class="task-item-title">@task.Title</span>
+                            <span class="task-item-meta">
+                                <span class="badge badge-closed">已關閉</span>
+                                <span class="muted">@TimeFormat.Format(task.CreatedAt)</span>
+                            </span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    @if (Model.CanManageTasks)
+    {
+        <script src="~/js/backend/task_list.js" asp-append-version="true"></script>
+    }
+}

@@ -1,0 +1,158 @@
+.back-row {
+  margin-bottom: 14px;
+}
+
+.task-card,
+.section-card {
+  margin-bottom: 20px;
+}
+
+.task-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.task-title-group h1 {
+  margin-bottom: 8px;
+  font-size: 1.55rem;
+}
+
+.task-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.task-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.task-description {
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 14px;
+  background: var(--surface-muted);
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.edit-task-panel {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.edit-task-summary {
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.edit-task-form {
+  margin-top: 14px;
+}
+
+.section-title {
+  font-size: 1.15rem;
+  margin-bottom: 14px;
+}
+
+.assignee-list {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+}
+
+.assignee-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.assignee-item + .assignee-item {
+  border-top: 1px solid var(--border);
+}
+
+.assignee-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.assignee-avatar {
+  width: 32px;
+  height: 32px;
+}
+
+.assign-form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.assign-select {
+  max-width: 320px;
+}
+
+.report-list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.report-item {
+  padding: 14px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.report-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.report-author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.report-avatar {
+  width: 28px;
+  height: 28px;
+}
+
+.report-author-name {
+  font-weight: 600;
+}
+
+.report-content {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.report-form {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.closed-hint {
+  margin-top: 12px;
+}

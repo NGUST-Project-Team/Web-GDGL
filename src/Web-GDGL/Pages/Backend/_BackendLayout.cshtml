@@ -1,0 +1,48 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+    var userName = User.Identity?.Name ?? "";
+    var isOwner = User.IsInRole(Roles.Owner);
+    var path = Context.Request.Path.Value?.ToLowerInvariant() ?? "";
+}
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+    <title>@ViewData["Title"] - Web GDGL 後台</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Web-GDGL.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="backend-shell">
+        <aside class="sidebar">
+            <div class="sidebar-user">
+                <img src="/api/v1/user/avatar?userId=@Uri.EscapeDataString(userId)" alt="頭像" class="avatar sidebar-avatar" />
+                <span class="sidebar-username" title="@userName">@userName</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="/backend/task_list" class="sidebar-link @(path == "/backend/task_list" || path == "/backend/task" ? "active" : "")">任務列表</a>
+                @if (isOwner)
+                {
+                    <a href="/backend/manage" class="sidebar-link @(path == "/backend/manage" ? "active" : "")">成員管理</a>
+                }
+                <a href="/backend/setting" class="sidebar-link @(path == "/backend/setting" ? "active" : "")">個人設定</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button type="button" id="logout-btn" class="sidebar-logout">登出</button>
+            </div>
+        </aside>
+
+        <main class="backend-main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

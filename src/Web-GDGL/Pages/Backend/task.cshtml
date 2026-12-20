@@ -1,0 +1,160 @@
+@page
+@model Web_GDGL.Pages.Backend.TaskDetailModel
+@{
+    ViewData["Title"] = Model.TaskItem.Title;
+}
+
+<div id="task-page" data-task-id="@Model.TaskItem.Id" data-complete="@(Model.TaskItem.Complete ? "true" : "false")">
+    <div class="back-row">
+        <a href="/backend/task_list" class="muted">← 返回任務列表</a>
+    </div>
+
+    <div id="task-alert" class="alert" role="alert"></div>
+
+    <section class="card task-card">
+        <div class="task-header">
+            <div class="task-title-group">
+                <h1>@Model.TaskItem.Title</h1>
+                <div class="task-meta">
+                    <span class="badge @(Model.TaskItem.Complete ? "badge-closed" : "badge-open")">
+                        @(Model.TaskItem.Complete ? "已關閉" : "進行中")
+                    </span>
+                    <span class="muted">建立於 @TimeFormat.Format(Model.TaskItem.CreatedAt)</span>
+                </div>
+            </div>
+
+            @if (Model.CanManageTasks)
+            {
+                <div class="task-actions">
+                    <button type="button" id="toggle-complete-btn" class="btn btn-secondary">
+                        @(Model.TaskItem.Complete ? "重啟任務" : "關閉任務")
+                    </button>
+                    <button type="button" id="delete-task-btn" class="btn btn-danger">刪除任務</button>
+                </div>
+            }
+        </div>
+
+        <div class="task-description">
+            @if (string.IsNullOrWhiteSpace(Model.TaskItem.Description))
+            {
+                <span class="muted">無任務內容說明</span>
+            }
+            else
+            {
+                @Model.TaskItem.Description
+            }
+        </div>
+
+        @if (Model.CanManageTasks)
+        {
+            <details class="edit-task-panel">
+                <summary class="edit-task-summary">編輯任務內容</summary>
+                <form id="edit-task-form" class="edit-task-form">
+                    <div class="form-group">
+                        <label for="edit-task-title">任務標題</label>
+                        <input id="edit-task-title" type="text" maxlength="200" class="input" value="@Model.TaskItem.Title" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-task-description">任務內容</label>
+                        <textarea id="edit-task-description" class="textarea">@Model.TaskItem.Description</textarea>
+                    </div>
+                    <button type="submit" id="edit-task-submit" class="btn btn-primary">儲存修改</button>
+                </form>
+            </details>
+        }
+    </section>
+
+    <section class="card section-card">
+        <h2 class="section-title">指派成員 (@Model.Assignees.Count)</h2>
+
+        @if (Model.Assignees.Count == 0)
+        {
+            <p class="muted">目前尚未指派任何成員</p>
+        }
+        else
+        {
+            <ul class="assignee-list">
+                @foreach (var user in Model.Assignees)
+                {
+                    <li class="assignee-item">
+                        <div class="assignee-info">
+                            <img src="/api/v1/user/avatar?userId=@Uri.EscapeDataString(user.Id)" alt="頭像" class="avatar assignee-avatar" />
+                            <span>@user.UserName</span>
+                            <span class="badge badge-@user.Role">@user.Role</span>
+                        </div>
+                        @if (Model.CanManageTasks)
+                        {
+                            <button type="button" class="btn btn-secondary btn-sm unassign-btn" data-user-id="@user.Id">取消指派</button>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+
+        @if (Model.CanManageTasks && Model.AvailableUsers.Count > 0)
+        {
+            <form id="assign-form" class="assign-form">
+                <select id="assign-user-select" class="select assign-select" required>
+                    <option value="">選擇要指派的成員...</option>
+                    @foreach (var user in Model.AvailableUsers)
+                    {
+                        <option value="@user.Id">@user.UserName (@user.Role)</option>
+                    }
+                </select>
+                <button type="submit" id="assign-submit" class="btn btn-primary">指派</button>
+            </form>
+        }
+    </section>
+
+    <section class="card section-card">
+        <h2 class="section-title">任務回報 (@Model.Reports.Count)</h2>
+
+        @if (Model.Reports.Count == 0)
+        {
+            <p class="empty-state">尚無回報紀錄</p>
+        }
+        else
+        {
+            <ul class="report-list">
+                @foreach (var report in Model.Reports)
+                {
+                    <li class="report-item">
+                        <div class="report-header">
+                            <div class="report-author">
+                                <img src="/api/v1/user/avatar?userId=@Uri.EscapeDataString(report.UserId)" alt="頭像" class="avatar report-avatar" />
+                                <span class="report-author-name">@report.UserName</span>
+                            </div>
+                            <span class="muted">@TimeFormat.Format(report.CreatedAt)</span>
+                        </div>
+                        <div class="report-content">@report.Content</div>
+                    </li>
+                }
+            </ul>
+        }
+
+        @if (Model.IsCurrentUserAssigned)
+        {
+            if (Model.TaskItem.Complete)
+            {
+                <p class="muted closed-hint">此任務已關閉 不可再新增回報</p>
+            }
+            else
+            {
+                <form id="report-form" class="report-form">
+                    <div class="form-group">
+                        <label for="report-content">新增回報</label>
+                        <textarea id="report-content" class="textarea" placeholder="輸入回報內容..." required></textarea>
+                    </div>
+                    <button type="submit" id="report-submit" class="btn btn-primary">送出回報</button>
+                </form>
+            }
+        }
+    </section>
+</div>
+
+@section Scripts {
+    @if (Model.CanManageTasks || (Model.IsCurrentUserAssigned && !Model.TaskItem.Complete))
+    {
+        <script src="~/js/backend/task.js" asp-append-version="true"></script>
+    }
+}

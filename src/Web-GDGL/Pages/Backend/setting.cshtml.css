@@ -1,0 +1,47 @@
+.page-header {
+  margin-bottom: 20px;
+}
+
+.setting-card {
+  margin-bottom: 20px;
+}
+
+.section-title {
+  font-size: 1.15rem;
+  margin-bottom: 16px;
+}
+
+.avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.preview-avatar {
+  width: 96px;
+  height: 96px;
+  border: 2px solid var(--border);
+}
+
+.avatar-actions {
+  flex: 1;
+  min-width: 240px;
+}
+
+.avatar-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 420px;
+}
+
+.avatar-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.narrow-form {
+  max-width: 420px;
+}

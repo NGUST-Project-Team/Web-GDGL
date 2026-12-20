@@ -1,0 +1,28 @@
+@page
+@model Web_GDGL.Pages.LoginModel
+@{
+    ViewData["Title"] = "登入";
+}
+
+<section class="login-box card">
+    <h1 class="login-title">登入系統</h1>
+    <div id="login-alert" class="alert" role="alert"></div>
+
+    <form id="login-form">
+        <div class="form-group">
+            <label for="login-username">名稱</label>
+            <input id="login-username" name="userName" type="text" class="input" autocomplete="username" required />
+        </div>
+
+        <div class="form-group">
+            <label for="login-password">密碼</label>
+            <input id="login-password" name="password" type="password" class="input" autocomplete="current-password" required />
+        </div>
+
+        <button type="submit" id="login-submit" class="btn btn-primary login-btn">登入</button>
+    </form>
+</section>
+
+@section Scripts {
+    <script src="~/js/login.js" asp-append-version="true"></script>
+}
