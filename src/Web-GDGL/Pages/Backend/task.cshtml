@@ -34,16 +34,14 @@
             }
         </div>
 
-        <div class="task-description">
-            @if (string.IsNullOrWhiteSpace(Model.TaskItem.Description))
-            {
-                <span class="muted">無任務內容說明</span>
-            }
-            else
-            {
-                @Model.TaskItem.Description
-            }
-        </div>
+        <div class="task-description">@if (string.IsNullOrWhiteSpace(Model.TaskItem.Description))
+        {
+            <span class="muted">無任務內容說明</span>
+        }
+        else
+        {
+            @Model.TaskItem.Description
+        }</div>
 
         @if (Model.CanManageTasks)
         {
