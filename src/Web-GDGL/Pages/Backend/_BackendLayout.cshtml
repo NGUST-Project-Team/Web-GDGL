@@ -24,6 +24,7 @@
             </div>
 
             <nav class="sidebar-nav">
+                <a href="/backend/calendar" class="sidebar-link @(path == "/backend/calendar" ? "active" : "")">行事曆</a>
                 <a href="/backend/task_list" class="sidebar-link @(path == "/backend/task_list" || path == "/backend/task" ? "active" : "")">任務列表</a>
                 @if (isOwner)
                 {

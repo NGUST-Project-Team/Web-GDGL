@@ -46,3 +46,15 @@ public class Avatar
     public string FileName { get; set; } = DefaultFileName;
     public DateTime CreatedAt { get; set; }
 }
+
+/// <summary>
+/// 行事曆行程 對應 calendar_events 資料表
+/// </summary>
+public class CalendarEvent
+{
+    public long Id { get; set; }
+    public DateOnly EventDate { get; set; }
+    public string Title { get; set; } = "";
+    public string? Description { get; set; }
+    public DateTime CreatedAt { get; set; }
+}

@@ -61,6 +61,26 @@ public class AssignService(AppDbContext db) : IAssignService
         return ServiceResult<List<UserSummary>>.Ok(list);
     }
 
+    public async Task<TaskAssignmentSummary> GetAssignmentSummaryAsync(string currentUserId)
+    {
+        // 單表查詢以避免 SQL JOIN
+        var rows = await db.Assignments
+            .AsNoTracking()
+            .Select(a => new { a.TaskId, a.UserId })
+            .ToListAsync();
+
+        var assignedTaskIds = new HashSet<long>();
+        var myAssignedTaskIds = new HashSet<long>();
+        foreach (var row in rows)
+        {
+            assignedTaskIds.Add(row.TaskId);
+            if (row.UserId == currentUserId)
+                myAssignedTaskIds.Add(row.TaskId);
+        }
+
+        return new TaskAssignmentSummary(assignedTaskIds, myAssignedTaskIds);
+    }
+
     public Task<bool> IsAssignedAsync(long taskId, string userId)
     {
         return db.Assignments.AsNoTracking().AnyAsync(a => a.TaskId == taskId && a.UserId == userId);

@@ -28,11 +28,47 @@
 }
 
 <section class="task-tabs">
-    <input type="radio" id="tab-open" name="task-tab" class="tab-radio" checked />
+    <input type="radio" id="tab-mine" name="task-tab" class="tab-radio" checked />
+    <label for="tab-mine" class="tab-label">我的任務 (@Model.MyTasks.Count)</label>
+
+    <input type="radio" id="tab-open" name="task-tab" class="tab-radio" />
     <label for="tab-open" class="tab-label">進行中 (@Model.OpenTasks.Count)</label>
+
+    <input type="radio" id="tab-assigned" name="task-tab" class="tab-radio" />
+    <label for="tab-assigned" class="tab-label">已指派 (@Model.AssignedTasks.Count)</label>
+
+    <input type="radio" id="tab-unassigned" name="task-tab" class="tab-radio" />
+    <label for="tab-unassigned" class="tab-label">未指派 (@Model.UnassignedTasks.Count)</label>
 
     <input type="radio" id="tab-closed" name="task-tab" class="tab-radio" />
     <label for="tab-closed" class="tab-label">已關閉 (@Model.ClosedTasks.Count)</label>
+
+    <div class="tab-panel panel-mine card">
+        @if (Model.MyTasks.Count == 0)
+        {
+            <p class="empty-state">目前沒有被指派給您的進行中任務</p>
+        }
+        else
+        {
+            <ul class="task-list">
+                @foreach (var task in Model.MyTasks)
+                {
+                    <li class="task-item">
+                        <a href="/backend/task?id=@task.Id" class="task-link">
+                            <span class="task-item-main">
+                                <span class="task-item-id">#@task.Id</span>
+                                <span class="task-item-title">@task.Title</span>
+                            </span>
+                            <span class="task-item-meta">
+                                <span class="badge badge-open">進行中</span>
+                                <span class="muted">@TimeFormat.Format(task.CreatedAt)</span>
+                            </span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
 
     <div class="tab-panel panel-open card">
         @if (Model.OpenTasks.Count == 0)
@@ -46,7 +82,64 @@
                 {
                     <li class="task-item">
                         <a href="/backend/task?id=@task.Id" class="task-link">
-                            <span class="task-item-title">@task.Title</span>
+                            <span class="task-item-main">
+                                <span class="task-item-id">#@task.Id</span>
+                                <span class="task-item-title">@task.Title</span>
+                            </span>
+                            <span class="task-item-meta">
+                                <span class="badge badge-open">進行中</span>
+                                <span class="muted">@TimeFormat.Format(task.CreatedAt)</span>
+                            </span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+    <div class="tab-panel panel-assigned card">
+        @if (Model.AssignedTasks.Count == 0)
+        {
+            <p class="empty-state">目前沒有已指派的進行中任務</p>
+        }
+        else
+        {
+            <ul class="task-list">
+                @foreach (var task in Model.AssignedTasks)
+                {
+                    <li class="task-item">
+                        <a href="/backend/task?id=@task.Id" class="task-link">
+                            <span class="task-item-main">
+                                <span class="task-item-id">#@task.Id</span>
+                                <span class="task-item-title">@task.Title</span>
+                            </span>
+                            <span class="task-item-meta">
+                                <span class="badge badge-open">進行中</span>
+                                <span class="muted">@TimeFormat.Format(task.CreatedAt)</span>
+                            </span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+
+    <div class="tab-panel panel-unassigned card">
+        @if (Model.UnassignedTasks.Count == 0)
+        {
+            <p class="empty-state">目前沒有未指派的進行中任務</p>
+        }
+        else
+        {
+            <ul class="task-list">
+                @foreach (var task in Model.UnassignedTasks)
+                {
+                    <li class="task-item">
+                        <a href="/backend/task?id=@task.Id" class="task-link">
+                            <span class="task-item-main">
+                                <span class="task-item-id">#@task.Id</span>
+                                <span class="task-item-title">@task.Title</span>
+                            </span>
                             <span class="task-item-meta">
                                 <span class="badge badge-open">進行中</span>
                                 <span class="muted">@TimeFormat.Format(task.CreatedAt)</span>
@@ -70,7 +163,10 @@
                 {
                     <li class="task-item">
                         <a href="/backend/task?id=@task.Id" class="task-link">
-                            <span class="task-item-title">@task.Title</span>
+                            <span class="task-item-main">
+                                <span class="task-item-id">#@task.Id</span>
+                                <span class="task-item-title">@task.Title</span>
+                            </span>
                             <span class="task-item-meta">
                                 <span class="badge badge-closed">已關閉</span>
                                 <span class="muted">@TimeFormat.Format(task.CreatedAt)</span>

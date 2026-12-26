@@ -10,6 +10,9 @@ public record UserSummary(string Id, string UserName, string Role, bool Locked, 
 /// <summary>回報內容與作者名稱</summary>
 public record ReportView(long Id, long TaskId, string UserId, string UserName, string Content, DateTime CreatedAt);
 
+/// <summary>任務指派彙整</summary>
+public record TaskAssignmentSummary(HashSet<long> AssignedTaskIds, HashSet<long> MyAssignedTaskIds);
+
 // ===== API 請求內容 =====
 
 public class LoginRequest
@@ -118,4 +121,32 @@ public class SetLockRequest
     public string Id { get; set; } = "";
 
     public bool Locked { get; set; }
+}
+
+public class CreateCalendarEventRequest
+{
+    [Required(ErrorMessage = "請選擇日期")]
+    public string EventDate { get; set; } = "";
+
+    [Required(ErrorMessage = "請輸入行程標題")]
+    [StringLength(200, ErrorMessage = "行程標題不可超過 200 字")]
+    public string Title { get; set; } = "";
+
+    [StringLength(2000, ErrorMessage = "行程說明不可超過 2000 字")]
+    public string? Description { get; set; }
+}
+
+public class UpdateCalendarEventRequest
+{
+    public long Id { get; set; }
+
+    [Required(ErrorMessage = "請選擇日期")]
+    public string EventDate { get; set; } = "";
+
+    [Required(ErrorMessage = "請輸入行程標題")]
+    [StringLength(200, ErrorMessage = "行程標題不可超過 200 字")]
+    public string Title { get; set; } = "";
+
+    [StringLength(2000, ErrorMessage = "行程說明不可超過 2000 字")]
+    public string? Description { get; set; }
 }

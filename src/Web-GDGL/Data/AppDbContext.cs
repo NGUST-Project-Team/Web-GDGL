@@ -10,6 +10,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<TaskAssignment> Assignments => Set<TaskAssignment>();
     public DbSet<Report> Reports => Set<Report>();
     public DbSet<Avatar> Avatars => Set<Avatar>();
+    public DbSet<CalendarEvent> CalendarEvents => Set<CalendarEvent>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -67,6 +68,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             e.Property(a => a.FileName).HasColumnName("file_name").IsRequired().HasDefaultValue(Avatar.DefaultFileName);
             e.Property(a => a.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
             e.HasOne<AppUser>().WithOne().HasForeignKey<Avatar>(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<CalendarEvent>(e =>
+        {
+            e.ToTable("calendar_events");
+            e.HasKey(c => c.Id);
+            e.Property(c => c.Id).HasColumnName("id").UseIdentityByDefaultColumn();
+            e.Property(c => c.EventDate).HasColumnName("event_date").IsRequired();
+            e.Property(c => c.Title).HasColumnName("title").HasMaxLength(200).IsRequired();
+            e.Property(c => c.Description).HasColumnName("description");
+            e.Property(c => c.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
+            e.HasIndex(c => new { c.EventDate, c.Id }).HasDatabaseName("ix_calendar_events_event_date");
         });
     }
 }

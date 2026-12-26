@@ -1,0 +1,135 @@
+@page
+@model Web_GDGL.Pages.Backend.CalendarModel
+@{
+    ViewData["Title"] = "行事曆";
+}
+
+<header class="calendar-header">
+    <h1>行事曆</h1>
+    <div class="month-nav">
+        <a href="/backend/calendar?year=@Model.PrevMonth.Year&month=@Model.PrevMonth.Month" class="btn btn-secondary btn-sm">← 上個月</a>
+        <span class="month-title">@Model.Year 年 @Model.Month 月</span>
+        <a href="/backend/calendar?year=@Model.NextMonth.Year&month=@Model.NextMonth.Month" class="btn btn-secondary btn-sm">下個月 →</a>
+        <a href="/backend/calendar" class="btn btn-secondary btn-sm">今天</a>
+        <button type="button" id="open-create-dialog-btn" class="btn btn-primary btn-sm" data-default-date="@Model.DefaultDateInput">＋ 新增行程</button>
+    </div>
+</header>
+
+<section class="card calendar-card">
+    <div class="calendar-scroll">
+        <div class="calendar-weekdays">
+            <div class="weekday sunday">日</div>
+            <div class="weekday">一</div>
+            <div class="weekday">二</div>
+            <div class="weekday">三</div>
+            <div class="weekday">四</div>
+            <div class="weekday">五</div>
+            <div class="weekday saturday">六</div>
+        </div>
+
+        <div class="calendar-grid">
+            @foreach (var day in Model.Days)
+            {
+                var dateStr = day.Date.ToString("yyyy-MM-dd");
+                <div class="day-cell @(day.IsCurrentMonth ? "" : "other-month") @(day.IsToday ? "today" : "")">
+                    <div class="day-top">
+                        <span class="day-number">@day.Date.Day</span>
+                        <button type="button" class="day-add-btn" data-date="@dateStr" title="在 @dateStr 新增行程">＋</button>
+                    </div>
+
+                    <div class="day-events">
+                        @foreach (var ev in day.Events)
+                        {
+                            <button type="button"
+                                    class="event-summary"
+                                    title="@ev.Title"
+                                    data-event-id="@ev.Id"
+                                    data-event-date="@ev.EventDate.ToString("yyyy-MM-dd")"
+                                    data-event-title="@ev.Title"
+                                    data-event-description="@(ev.Description ?? "")">@ev.Title</button>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<dialog id="event-detail-dialog" class="calendar-dialog">
+    <div class="dialog-box">
+        <header class="dialog-header">
+            <h2 id="detail-dialog-heading" class="dialog-heading">行程詳情</h2>
+            <button type="button" class="dialog-close-icon" data-close-dialog="event-detail-dialog" aria-label="關閉">×</button>
+        </header>
+
+        <div id="detail-dialog-alert" class="alert" role="alert"></div>
+
+        <div class="dialog-view-mode">
+            <div class="detail-meta">
+                <span class="detail-label">日期</span>
+                <span id="detail-event-date" class="detail-date"></span>
+            </div>
+            <h3 id="detail-event-title" class="detail-title"></h3>
+            <div id="detail-event-description" class="detail-description"></div>
+
+            <footer class="dialog-actions">
+                <button type="button" id="detail-edit-btn" class="btn btn-primary">修改</button>
+                <button type="button" id="detail-delete-btn" class="btn btn-danger">刪除</button>
+                <button type="button" class="btn btn-secondary" data-close-dialog="event-detail-dialog">關閉</button>
+            </footer>
+        </div>
+
+        <form id="edit-event-form" class="dialog-edit-mode">
+            <div class="form-group">
+                <label for="edit-event-date">日期</label>
+                <input id="edit-event-date" name="eventDate" type="date" class="input" required />
+            </div>
+            <div class="form-group">
+                <label for="edit-event-title">行程標題</label>
+                <input id="edit-event-title" name="title" type="text" maxlength="200" class="input" required />
+            </div>
+            <div class="form-group">
+                <label for="edit-event-description">行程說明</label>
+                <textarea id="edit-event-description" name="description" maxlength="2000" class="textarea dialog-textarea" placeholder="選填"></textarea>
+            </div>
+            <footer class="dialog-actions">
+                <button type="submit" id="edit-event-submit" class="btn btn-primary">儲存修改</button>
+                <button type="button" id="edit-cancel-btn" class="btn btn-secondary">取消</button>
+            </footer>
+        </form>
+    </div>
+</dialog>
+
+<dialog id="create-event-dialog" class="calendar-dialog">
+    <div class="dialog-box">
+        <header class="dialog-header">
+            <h2 class="dialog-heading">新增行程</h2>
+            <button type="button" class="dialog-close-icon" data-close-dialog="create-event-dialog" aria-label="關閉">×</button>
+        </header>
+
+        <div id="create-dialog-alert" class="alert" role="alert"></div>
+
+        <form id="create-event-form">
+            <div class="form-group">
+                <label for="create-event-date">日期</label>
+                <input id="create-event-date" name="eventDate" type="date" class="input" value="@Model.DefaultDateInput" required />
+            </div>
+            <div class="form-group">
+                <label for="create-event-title">行程標題</label>
+                <input id="create-event-title" name="title" type="text" maxlength="200" class="input" required />
+            </div>
+            <div class="form-group">
+                <label for="create-event-description">行程說明</label>
+                <textarea id="create-event-description" name="description" maxlength="2000" class="textarea dialog-textarea" placeholder="選填"></textarea>
+            </div>
+            <footer class="dialog-actions">
+                <button type="submit" id="create-event-submit" class="btn btn-primary">建立行程</button>
+                <button type="button" class="btn btn-secondary" data-close-dialog="create-event-dialog">取消</button>
+            </footer>
+        </form>
+    </div>
+</dialog>
+
+@section Scripts {
+    <script src="~/js/backend/calendar.js" asp-append-version="true"></script>
+}

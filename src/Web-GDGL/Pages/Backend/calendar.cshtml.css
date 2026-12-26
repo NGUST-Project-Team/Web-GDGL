@@ -1,0 +1,281 @@
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.calendar-header h1 {
+  margin-bottom: 0;
+}
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.month-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  min-width: 112px;
+  text-align: center;
+}
+
+.calendar-card {
+  padding: 14px;
+}
+
+.calendar-scroll {
+  overflow-x: auto;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(110px, 1fr));
+  min-width: 770px;
+}
+
+.calendar-weekdays {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+.weekday {
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  padding: 8px 4px;
+}
+
+.weekday.sunday {
+  color: var(--danger);
+}
+
+.weekday.saturday {
+  color: var(--primary);
+}
+
+.calendar-grid {
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+
+.day-cell {
+  min-height: 112px;
+  padding: 6px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.day-cell.other-month {
+  background: var(--surface-muted);
+  color: var(--text-muted);
+}
+
+.day-cell.today {
+  background: #eff6ff;
+}
+
+.day-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.day-number {
+  font-size: 0.88rem;
+  font-weight: 700;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.day-cell.today .day-number {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.day-add-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.day-add-btn:hover {
+  background: rgba(37, 99, 235, 0.12);
+  color: var(--primary);
+}
+
+.day-events {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.event-summary {
+  width: 100%;
+  border: none;
+  border-radius: 4px;
+  background: #dbeafe;
+  color: #1e3a8a;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: left;
+  padding: 4px 6px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.event-summary:hover {
+  background: #bfdbfe;
+}
+
+/* 彈窗樣式 */
+.calendar-dialog {
+  border: none;
+  border-radius: 10px;
+  padding: 0;
+  width: min(480px, calc(100vw - 32px));
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+}
+
+.calendar-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.dialog-box {
+  padding: 20px 22px;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dialog-heading {
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.dialog-close-icon {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  line-height: 1;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dialog-close-icon:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.detail-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.detail-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+.detail-date {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.detail-title {
+  font-size: 1.2rem;
+  margin: 0 0 12px;
+  word-break: break-word;
+}
+
+.detail-description {
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 12px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  min-height: 64px;
+  margin-bottom: 18px;
+}
+
+.detail-description.empty {
+  color: var(--text-muted);
+}
+
+.dialog-textarea {
+  min-height: 96px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* 檢視與編輯模式切換 */
+.dialog-edit-mode {
+  display: none;
+}
+
+.calendar-dialog.editing .dialog-view-mode {
+  display: none;
+}
+
+.calendar-dialog.editing .dialog-edit-mode {
+  display: block;
+}
