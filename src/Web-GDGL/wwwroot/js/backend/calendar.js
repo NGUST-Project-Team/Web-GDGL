@@ -43,7 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function openCreateDialog(dateStr) {
     window.gdgl.showAlert(createAlert, "");
-    createDateInput.value = dateStr || createDateInput.value;
+    createDateInput.value = dateStr;
     createTitleInput.value = "";
     createDescInput.value = "";
     createDialog.showModal();

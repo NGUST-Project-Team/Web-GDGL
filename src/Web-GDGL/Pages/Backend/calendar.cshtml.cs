@@ -15,7 +15,6 @@ public class CalendarModel(ICalendarService calendarService) : PageModel
     public int Month { get; private set; }
     public DateOnly PrevMonth { get; private set; }
     public DateOnly NextMonth { get; private set; }
-    public string DefaultDateInput { get; private set; } = "";
     public List<CalendarDayCell> Days { get; private set; } = [];
 
     public async Task OnGetAsync([FromQuery] int? year, [FromQuery] int? month)
@@ -28,9 +27,6 @@ public class CalendarModel(ICalendarService calendarService) : PageModel
         var lastOfMonth = firstOfMonth.AddMonths(1).AddDays(-1);
         PrevMonth = firstOfMonth.AddMonths(-1);
         NextMonth = firstOfMonth.AddMonths(1);
-
-        var defaultDate = (Year == today.Year && Month == today.Month) ? today : firstOfMonth;
-        DefaultDateInput = defaultDate.ToString("yyyy-MM-dd");
 
         // 由週日開始到週六結束的完整月曆格線
         var gridStart = firstOfMonth.AddDays(-(int)firstOfMonth.DayOfWeek);

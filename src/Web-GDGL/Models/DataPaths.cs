@@ -5,7 +5,6 @@ namespace Web_GDGL.Models;
 /// </summary>
 public class DataPaths(string root)
 {
-    public string Root { get; } = root;
-    public string Avatar => Path.Combine(Root, "avatar");
-    public string Keys => Path.Combine(Root, "keys");
+    public string Avatar { get; } = Path.Combine(root, "avatar");
+    public string Keys { get; } = Path.Combine(root, "keys");
 }

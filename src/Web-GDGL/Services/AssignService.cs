@@ -81,11 +81,6 @@ public class AssignService(AppDbContext db) : IAssignService
         return new TaskAssignmentSummary(assignedTaskIds, myAssignedTaskIds);
     }
 
-    public Task<bool> IsAssignedAsync(long taskId, string userId)
-    {
-        return db.Assignments.AsNoTracking().AnyAsync(a => a.TaskId == taskId && a.UserId == userId);
-    }
-
     public async Task<ServiceResult> AssignAsync(AssignRequest request)
     {
         var taskExists = await db.Tasks.AsNoTracking().AnyAsync(t => t.Id == request.TaskId);
