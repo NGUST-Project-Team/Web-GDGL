@@ -11,7 +11,6 @@
         <span class="month-title">@Model.Year 年 @Model.Month 月</span>
         <a href="/backend/calendar?year=@Model.NextMonth.Year&month=@Model.NextMonth.Month" class="btn btn-secondary btn-sm">下個月 →</a>
         <a href="/backend/calendar" class="btn btn-secondary btn-sm">今天</a>
-        <button type="button" id="open-create-dialog-btn" class="btn btn-primary btn-sm" data-default-date="@Model.DefaultDateInput">＋ 新增行程</button>
     </div>
 </header>
 
@@ -58,28 +57,13 @@
 <dialog id="event-detail-dialog" class="calendar-dialog">
     <div class="dialog-box">
         <header class="dialog-header">
-            <h2 id="detail-dialog-heading" class="dialog-heading">行程詳情</h2>
+            <h2 class="dialog-heading">行程詳情</h2>
             <button type="button" class="dialog-close-icon" data-close-dialog="event-detail-dialog" aria-label="關閉">×</button>
         </header>
 
         <div id="detail-dialog-alert" class="alert" role="alert"></div>
 
-        <div class="dialog-view-mode">
-            <div class="detail-meta">
-                <span class="detail-label">日期</span>
-                <span id="detail-event-date" class="detail-date"></span>
-            </div>
-            <h3 id="detail-event-title" class="detail-title"></h3>
-            <div id="detail-event-description" class="detail-description"></div>
-
-            <footer class="dialog-actions">
-                <button type="button" id="detail-edit-btn" class="btn btn-primary">修改</button>
-                <button type="button" id="detail-delete-btn" class="btn btn-danger">刪除</button>
-                <button type="button" class="btn btn-secondary" data-close-dialog="event-detail-dialog">關閉</button>
-            </footer>
-        </div>
-
-        <form id="edit-event-form" class="dialog-edit-mode">
+        <form id="edit-event-form">
             <div class="form-group">
                 <label for="edit-event-date">日期</label>
                 <input id="edit-event-date" name="eventDate" type="date" class="input" required />
@@ -93,8 +77,9 @@
                 <textarea id="edit-event-description" name="description" maxlength="2000" class="textarea dialog-textarea" placeholder="選填"></textarea>
             </div>
             <footer class="dialog-actions">
+                <button type="button" id="detail-delete-btn" class="btn btn-danger">刪除</button>
                 <button type="submit" id="edit-event-submit" class="btn btn-primary">儲存修改</button>
-                <button type="button" id="edit-cancel-btn" class="btn btn-secondary">取消</button>
+                <button type="button" class="btn btn-secondary" data-close-dialog="event-detail-dialog">取消</button>
             </footer>
         </form>
     </div>

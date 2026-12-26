@@ -2,12 +2,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   const detailDialog = document.getElementById("event-detail-dialog");
-  const detailHeading = document.getElementById("detail-dialog-heading");
   const detailAlert = document.getElementById("detail-dialog-alert");
-  const detailDateEl = document.getElementById("detail-event-date");
-  const detailTitleEl = document.getElementById("detail-event-title");
-  const detailDescEl = document.getElementById("detail-event-description");
-  const detailEditBtn = document.getElementById("detail-edit-btn");
   const detailDeleteBtn = document.getElementById("detail-delete-btn");
 
   const editForm = document.getElementById("edit-event-form");
@@ -15,7 +10,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const editTitleInput = document.getElementById("edit-event-title");
   const editDescInput = document.getElementById("edit-event-description");
   const editSubmitBtn = document.getElementById("edit-event-submit");
-  const editCancelBtn = document.getElementById("edit-cancel-btn");
 
   const createDialog = document.getElementById("create-event-dialog");
   const createAlert = document.getElementById("create-dialog-alert");
@@ -24,7 +18,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const createTitleInput = document.getElementById("create-event-title");
   const createDescInput = document.getElementById("create-event-description");
   const createSubmitBtn = document.getElementById("create-event-submit");
-  const openCreateBtn = document.getElementById("open-create-dialog-btn");
 
   let activeEvent = null;
 
@@ -37,29 +30,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function setDetailEditMode(editing) {
-    if (!detailDialog) return;
-    detailDialog.classList.toggle("editing", editing);
-    if (detailHeading) {
-      detailHeading.textContent = editing ? "修改行程" : "行程詳情";
-    }
-    window.gdgl.showAlert(detailAlert, "");
-  }
-
   function openDetailDialog(ev) {
     activeEvent = ev;
-    setDetailEditMode(false);
-
-    detailDateEl.textContent = ev.date;
-    detailTitleEl.textContent = ev.title;
-
-    if (ev.description) {
-      detailDescEl.textContent = ev.description;
-      detailDescEl.classList.remove("empty");
-    } else {
-      detailDescEl.textContent = "無行程說明";
-      detailDescEl.classList.add("empty");
-    }
+    window.gdgl.showAlert(detailAlert, "");
 
     editDateInput.value = ev.date;
     editTitleInput.value = ev.title;
@@ -107,24 +80,6 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   });
-
-  // 詳情彈窗：切換至修改模式
-  if (detailEditBtn) {
-    detailEditBtn.addEventListener("click", () => {
-      if (!activeEvent) return;
-      editDateInput.value = activeEvent.date;
-      editTitleInput.value = activeEvent.title;
-      editDescInput.value = activeEvent.description;
-      setDetailEditMode(true);
-      editTitleInput.focus();
-    });
-  }
-
-  if (editCancelBtn) {
-    editCancelBtn.addEventListener("click", () => {
-      setDetailEditMode(false);
-    });
-  }
 
   // 詳情彈窗：送出修改
   if (editForm) {
@@ -180,13 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 開啟新增行程彈窗（標頭按鈕或日期格 ＋ 按鈕）
-  if (openCreateBtn) {
-    openCreateBtn.addEventListener("click", () => {
-      openCreateDialog(openCreateBtn.dataset.defaultDate || "");
-    });
-  }
-
+  // 點擊日期格 ＋ 按鈕開啟新增行程彈窗
   document.querySelectorAll(".day-add-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       openCreateDialog(btn.dataset.date || "");
